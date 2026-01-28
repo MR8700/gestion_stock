@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h3>Modifier la vente du produit : {{ sale.product.name }}</h3>
+    <p>Quantité vendue : {{ sale.quantity }}</p> <p>Quantité actuelle en stock: {{sale.product.quantity}}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.quantity.label_tag }}
+            {{ form.quantity }}
+        </div>
+        
+        <button type="submit" class="btn btn-success">✅ Modifier</button>
+        <a href="{% url 'product_list' %}" onclick="goBack()" class="btn btn-secondary">Retour</a>
+    
+    </form>
+</div>
+{% endblock %}

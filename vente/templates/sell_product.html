@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h3>💸 Vendre le produit : {{ product.name }}</h3>
+    <p>Stock disponible : {{ product.quantity }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.quantity.label_tag }}
+            {{ form.quantity }}
+        </div>
+        
+        <button type="submit" class="btn btn-success">✅ Vendre</button>
+        <a href="{% url 'product_list' %}" onclick="goBack()" class="btn btn-secondary">Retour</a>
+    
+    </form>
+</div>
+{% endblock %}

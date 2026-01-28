@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-1 ">
+    <div class="d-flex justify-content-center">
+        {% if action == "view" %}
+            <h2 class="text-center text-white btn-primary col-3">Liste des Produits</h2>
+        {% elif action == "edit" %}
+            <h2 class="text-center text-white btn-warning col-3">Modifier des Produits</h2>
+        {% elif action == "delete" %}
+            <h2 class="text-center text-white btn-danger col-4">Supprimer des Produits</h2>
+        {% endif %}
+    </div >
+    {% if action == "view" %}
+    <!-- Boutons pour exporter en PDF et Excel -->
+    <div class="mb-1 text-end">
+        <a href="{% url 'export_analysis_pdf' %}?source=product_list" class="btn btn-danger rounded-pill active-btn">
+            <i class="fas fa-file-pdf"></i> Exporter depuis Produits
+        </a>
+    </div>
+{% endif %}
+    <hr>
+    <h3 class="mt-4">📦 Produits Trouvés</h3>
+    <table id="productTable" class="table table-bordered table-hover mt-3">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Prix unitaire</th>
+                <th>Quantité</th>
+                <th>Date & Heure</th>
+                {% if action == "edit" %}
+                    <th>Modifier</th>
+                {% elif action == "delete" %}
+                    <th>Supprimer</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.price }} FCFA</td>
+                <td>
+                    {{ product.quantity }} en stock<br>
+                    <small class="text-muted">Vendus : {{ product.quantity_sold }}</small>
+                    {% if product.low_stock %}
+                        <span class="badge bg-danger">⚠ Faible</span>
+                    {% endif %}
+                </td>
+                <td>{{ product.created_at|date:"d/m/Y H:i" }}</td>
+                {% if action == "edit" %}
+                    <td><a href="{% url 'edit_product' product.id %}" class="btn btn-warning btn-sm active-btn">Modifier</a></td>
+                {% elif action == "delete" %}
+                    <td><a href="{% url 'delete_product' product.id %}" class="btn btn-danger btn-sm active-btn">Supprimer</a></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>        
+    </table>
+
+    <h2 class="text-center">🔍 Rechercher des Produits</h2>
+
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <input type="text" name="query" class="form-control" placeholder="Nom du produit..." value="{{ query }}">
+        </div>
+
+        <div class="col-md-2">
+            <select name="category" class="form-select">
+                <option value="">Toutes les catégories</option>
+                <option value="Ordinateur" {% if category == "Ordinateur" %}selected{% endif %}>Ordinateur</option>
+                <option value="Vêtement" {% if category == "Vêtement" %}selected{% endif %}>Vêtement</option>
+                <option value="Alimentation" {% if category == "Alimentation" %}selected{% endif %}>Alimentation</option>
+                <option value="Chaussure" {% if category == "Chaussure" %}selected{% endif %}>Chaussure</option>
+                <option value="Téléphone portable" {% if category == "Téléphone portable" %}selected{% endif %}>Téléphone portable</option>
+                <option value="Appareil ménager" {% if category == "Appareil ménager" %}selected{% endif %}>Appareil ménager</option>
+                <option value="Autre" {% if category == "Autre" %}selected{% endif %}>Autre</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <input type="text" name="price" class="form-control" placeholder="Prix (>, <, =)" value="{{ price_filter }}">
+        </div>
+
+        <div class="col-md-1">
+            <input type="text" name="quantity" class="form-control" placeholder="Quantité (>, <, =)" value="{{ quantity_filter }}">
+        </div>
+
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary active-btn">Rechercher</button>
+        </div>
+    </form>
+    
+</div>
+               
+<!-- Inclusion de DataTables -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#productTable').DataTable({
+            "paging": true,
+            "ordering": true,
+            "searching": true,
+            "language": {
+                "sEmptyTable":     "Aucune donnée disponible dans le tableau",
+                "sInfo":           "Affichage de _START_ à _END_ sur _TOTAL_ éléments",
+                "sInfoEmpty":      "Affichage de 0 à 0 sur 0 élément",
+                "sInfoFiltered":   "(filtré à partir de _MAX_ éléments au total)",
+                "sInfoPostFix":    "",
+                "sLengthMenu":     "Afficher _MENU_ éléments",
+                "sLoadingRecords": "Chargement...",
+                "sProcessing":     "Traitement...",
+                "sSearch":         "Rechercher :",
+                "sThousands":      ",",
+                "sUrl":            "",
+                "sZeroRecords":    "Aucun résultat trouvé",
+                "oPaginate": {
+                    "sFirst":    "Premier",
+                    "sPrevious": "Précédent",
+                    "sNext":     "Suivant",
+                    "sLast":     "Dernier"
+                },
+                "oAria": {
+                    "sSortAscending":  ": activer pour trier la colonne par ordre croissant",
+                    "sSortDescending": ": activer pour trier la colonne par ordre décroissant"
+                }
+            }
+        });
+    });
+</script>
+
+
+{% endblock %}

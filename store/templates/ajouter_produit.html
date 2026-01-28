@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center text-primary">➕ Ajouter un Produit</h2>
+    <p class="text-center text-muted">Remplissez les informations ci-dessous pour enregistrer un nouveau produit.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success text-center">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow p-4">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_name" class="form-label">Nom du produit</label>
+                {{ form.name }}
+            </div>
+            <!-- Champ caché pour le slug -->
+            <input type="hidden" id="id_slug" name="slug">
+            <div class="mb-3">
+                <label for="id_description" class="form-label">Description</label>
+                {{ form.description }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Catégories rapides :</label><br>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for cat in categories %}
+                        <span class="badge bg-info text-dark p-2 category-choice" style="cursor: pointer;">
+                            {{ cat }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            
+            <div class="mb-3">
+                <label for="id_category" class="form-label">Catégorie</label>
+                {{ form.category }}
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <label for="id_price" class="form-label">Prix</label>
+                    {{ form.price }}
+                </div>
+                <div class="col-md-6">
+                    <label for="id_quantity" class="form-label">Quantité</label>
+                    {{ form.quantity }}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="id_image" class="form-label">Image du produit</label>
+                {{ form.image }}
+            </div>
+            <button type="submit" class="btn btn-success w-100">Ajouter le produit</button>
+        </form>
+    </div>
+
+    <div class="text-center mt-3">
+        <a href="{% url 'product_list' %} " onclick="goBack()" class="btn btn-secondary">🔙 Retour</a>
+    </div>
+</div>
+
+<!-- Script pour générer le slug à partir du nom -->
+<script>
+    function slugify(text) {
+        return text.toString().toLowerCase()
+            .normalize('NFD')                   // Décompose les lettres accentuées
+            .replace(/[\u0300-\u036f]/g, '')     // Supprime les accents
+            .replace(/\s+/g, '-')               // Remplace les espaces par des tirets
+            .replace(/[^\w\-]+/g, '')           // Supprime les caractères non alphanumériques
+            .replace(/\-\-+/g, '-')             // Remplace les tirets multiples par un seul tiret
+            .replace(/^-+/, '')                 // Supprime les tirets en début de chaîne
+            .replace(/-+$/, '');                // Supprime les tirets en fin de chaîne
+    }
+
+    document.getElementById('id_name').addEventListener('input', function() {
+        const name = this.value;
+        const slugValue = slugify(name);
+        document.getElementById('id_slug').value = slugValue;
+    });
+
+    // Catégories cliquables + style sélectionné
+    document.querySelectorAll('.category-choice').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            // Supprime la classe 'selected' de tous les badges
+            document.querySelectorAll('.category-choice').forEach(function(b) {
+                b.classList.remove('selected');
+            });
+
+            // Ajoute la classe 'selected' au badge cliqué
+            this.classList.add('selected');
+
+            // Remplit le champ catégorie
+            const selectedCategory = this.innerText;
+            const categoryInput = document.getElementById('id_category');
+            categoryInput.value = selectedCategory;
+        });
+    });
+</script>
+
+{% endblock %}

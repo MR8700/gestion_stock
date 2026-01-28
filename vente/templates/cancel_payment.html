@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h3>Annuler le paiement pour {{ sale.product.name }}</h3>
+    <p>Quantité payée : {{ sale.quantity_paid }}</p>
+    <form method="POST">
+        {% csrf_token %}
+        <p>Voulez-vous vraiment annuler ce paiement ? La quantité payée sera remise en stock.</p>
+        <button class="btn btn-danger">Oui, annuler le paiement</button>
+        <a href="{% url 'gestion_vente' %}" class="btn btn-secondary">Non</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <title>Gestion de Stock</title>
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .welcome-container {
+            max-width: 900px;
+            margin: auto;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .welcome-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        footer {
+            background-color: #343a40;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container welcome-container">
+        <h1 class="text-primary fw-bold">Bienvenue sur votre Gestionnaire de Stock</h1>
+        <p class="text-muted">Optimisez la gestion de vos produits avec notre plateforme intuitive.</p>
+
+        <img src="https://source.unsplash.com/800x400/?warehouse,stock" class="welcome-image mt-3" alt="Gestion de stock">
+
+        <p class="mt-4">
+            L'application <strong>Gestion de Stock</strong> vous permet de gérer efficacement vos produits :
+        </p>
+        <ul class="list-group list-group-flush text-start mx-auto" style="max-width: 600px;">
+            <li class="list-group-item">📦 Ajouter, modifier et supprimer des produits</li>
+            <li class="list-group-item">🔎 Rechercher et filtrer vos articles</li>
+            <li class="list-group-item">📊 Suivre les quantités et les statistiques</li>
+            <li class="list-group-item">📥 Exporter des rapports en PDF et Excel</li>
+        </ul>
+
+        <a href="{% url 'client_home' %}" class="btn btn-lg btn-success mt-4">Commencer la gestion</a>
+    </div>
+
+    <footer>
+        <p>© 2025 Gestion de Stock | Développé par les Étudiants de @IFOAD</p>
+    </footer>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0oJTxV+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
+</body>
+</html>

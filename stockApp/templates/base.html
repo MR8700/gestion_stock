@@ -1,0 +1,274 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion de stock</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/datatables.net-dt/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}">
+
+</head>
+<style>
+    .category-choice.selected {
+        background-color: #0d4dfd !important; /* Bleu Bootstrap */
+        color: white !important;
+        font-weight: bold;
+        border: 1px solid #084298;
+    }
+
+    .nav-badge {
+        padding: 0.6em 1em;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .nav-badge:hover {
+        background-color: #0d6efd !important;
+        color: white !important;
+    }
+
+    .nav-badge.active-badge {
+        background-color: #198754 !important; /* Vert Bootstrap */
+        color: white !important;
+        font-weight: bold;
+        border: 1px solid #145c32;
+        box-shadow: 0 0 8px rgba(25, 135, 84, 0.6);
+    }
+    .user-menu {
+        position: relative;
+        display: inline-block;
+    }
+
+    .user-badge {
+        cursor: pointer;
+        background-color: #f0f0f0;
+        padding: 8px 15px;
+        border-radius: 20px;
+        transition: background-color 0.3s ease;
+    }
+
+    .user-badge:hover {
+        background-color: #ddd;
+    }
+
+    .user-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 1000;
+        min-width: 250px;
+        padding: 15px;
+        margin-top: 10px;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        display: none;
+        animation: fadeIn 0.3s ease-in-out;
+        
+    }
+
+    .user-dropdown.visible {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<body>
+    
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+        <div class="container">
+            {% if request.user.is_authenticated %}
+        <div class="user-menu ms-3 mt-5 position-absolute top-0 me-4 active-btn ">
+            <div id="userBadge" class="user-badge text-danger">
+                👤 {{ request.user.username }} ▼
+            </div>
+            <div id="userDropdown" class="user-dropdown">
+                <strong>Nom :</strong> {{ request.user.username }}<br>
+                <strong>Email :</strong> {{ request.user.email }}<br>
+                <strong>Rôle :</strong> {{ request.user.get_role_display }}<br>
+                <strong>Téléphone :</strong> {{ request.user.phone }}<br>
+                <hr>
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger w-100">Se déconnecter</a>
+            </div>
+        </div>
+        {% endif %}
+            <a class="badge rounded-pill bg-secondary text-white nav-badge mx-auto" data-nav="client_home" href="{% url 'client_home' %}">Gestion de Stock</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+    
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    {% if not user.is_authenticated %}
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'afficheProduit' %}">Afficher les produits</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" data-nav="galerie" href="{% url 'algalerie' %}">Galerie</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'about_page' %}">À propos</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'contact_page' %}">Contactez-nous</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="btn badge rounded-pill bg-secondary text-white nav-badge ms-2" href="{% url 'login' %}">Connexion</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="btn badge rounded-pill bg-secondary text-white nav-badge ms-2" href="{% url 'register' %}">Créer un compte</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'product_list' %}?action=view">Afficher les produits</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'ajouter_produit' %}">Ajouter des produits</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'product_list' %}?action=edit">Modifier des produits</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'product_list' %}?action=delete">Supprimer des produits</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" data-nav="gestion_vente" href="{% url 'gestion_vente' %}">Gestion de Ventes</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge" href="{% url 'product_analysis' %}">Faire des analyses</a>
+                        </li>
+                        <li class="nav-item mx-1">
+                            <a class="badge rounded-pill bg-secondary text-white nav-badge ms-2" href="{% url 'logout' %}">Se déconnecter</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>    
+
+    <div class="container mt-4">
+        {% block content %}
+        
+        {% endblock %}
+    </div>
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <footer class="bg-dark p-3 mt-4">
+        <p class="text-center text-white">Tout droit réservé, développé par les Étudiants de @IFOAD</p>
+    </footer>
+
+    {% block scripts %}
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/datatables.net/js/jquery.dataTables.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+    {% endblock %}
+
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+    
+        function getParentFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("parent");
+        }
+    
+        function updateActiveBadges() {
+            const currentURL = window.location.href;
+            const badges = document.querySelectorAll('.nav-badge');
+            const parent = getParentFromURL();
+    
+            badges.forEach(function (badge) {
+                const badgeURL = badge.href;
+                const badgeID = badge.dataset.nav;
+    
+                if (
+                    currentURL === badgeURL ||
+                    currentURL.startsWith(badgeURL) ||
+                    (parent && parent === badgeID)
+                ) {
+                    badge.classList.add('active-badge');
+                } else {
+                    badge.classList.remove('active-badge');
+                }
+            });
+        }
+    
+        document.addEventListener("DOMContentLoaded", function () {
+            updateActiveBadges();
+    
+            // Mise à jour dynamique des badges au clic
+            const badges = document.querySelectorAll('.nav-badge');
+            badges.forEach(function (badge) {
+                badge.addEventListener('click', function () {
+                    badges.forEach(b => b.classList.remove('active-badge'));
+                    this.classList.add('active-badge');
+                });
+            });
+    
+            // Gestion des boutons d’action
+            const buttons = document.querySelectorAll('.btn-sm');
+            buttons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    buttons.forEach(btn => btn.classList.remove('active-btn'));
+                    this.classList.add('active-btn');
+                });
+            });
+    
+            // Gérer le bouton retour
+            const backButton = document.querySelector('.btn-secondary');
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.history.back();
+                    setTimeout(() => {
+                        updateActiveBadges();
+                    }, 100);
+                });
+            }
+        });
+    
+        // Refaire la mise à jour même après un retour arrière
+        window.addEventListener("pageshow", function () {
+            updateActiveBadges();
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const badge = document.getElementById('userBadge');
+            const dropdown = document.getElementById('userDropdown');
+    
+            badge.addEventListener('click', function (e) {
+                dropdown.classList.toggle('visible');
+                e.stopPropagation(); // empêche le clic d’être propagé au body
+            });
+    
+            document.addEventListener('click', function (e) {
+                if (!dropdown.contains(e.target) && !badge.contains(e.target)) {
+                    dropdown.classList.remove('visible');
+                }
+            });
+        });
+    </script>
+    
+         
+</body>
+</html>

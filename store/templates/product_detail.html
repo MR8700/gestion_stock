@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="width: 60%; height: 60%; align-items: center;justify-content:center ;margin: 30%;margin-top:0px;margin-bottom: 2px;">    
+    <div class="row">
+       <div class="col-lg-4">
+           <div class="card chadow" style="width: 18rem;">
+                <h2 class="card-title">{{ product.name }}</h2>
+                <h3>Coût {{ product.price}} FCFA</h3>
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="max-height: 250px; object-fit: cover;">
+                {% else %}
+                <img src="..." class="card-img-top" alt="{{ product.name }}" style="max-height: 250px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                 <p class="card-text">{{ product.description }} </p>
+                 <p> {{ product.quantity }} en Stock </p>
+                 {% if not user.is_authenticated %}
+                 <a href="{% url 'algalerie' %}?parent=galerie" onclick="goBack()" class="btn btn-primary">Retour</a>
+                  {% else %}
+                  <a href="{% url 'sell_product' product.id %}?parent=gestion_vente" class="btn btn-primary mb-2">Vendre le produit</a>
+                  <a href="{% url 'client_home' %}?parent=client_home" onclick="goBack()" class="btn btn-primary mb-2">Retour</a>
+                 {% endif %}
+                </div>
+             </div>
+       </div>        
+     </div>    
+</div>
+
+{% endblock %}

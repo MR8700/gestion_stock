@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-danger">Annuler la vente du produit</h2>
+    <p>Voulez-vous vraiment annuler la vente de <strong>{{ sale.quantity }} {{ sale.product.name }} effectuée le {{ sale.sale_date|date:"d/m/Y à H:i" }}</strong> ? <br>Cette action est irréversible.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger active-btn">Oui, annuler la vente</button>
+        <a href="{% url 'view_sales' sale.id %}" onclick="goBack()" class="btn btn-secondary active-btn">Retour</a>
+    </form>
+</div>
+{% endblock %}

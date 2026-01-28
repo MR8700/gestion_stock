@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <h2 class="text-center text-white">Gestion de Stock</h2>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <h1 class="text-center">Contactez-nous</h1>
+    <p class="text-center">Nous sommes à votre écoute pour toute question ou suggestion.</p>
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <form>
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nom</label>
+                    <input type="text" class="form-control" id="name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Message</label>
+                    <textarea class="form-control" id="message" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Envoyer</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
